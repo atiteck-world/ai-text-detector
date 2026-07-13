@@ -56,7 +56,7 @@ def main():
 
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
-    # ── Load human texts ──────────────────────────────────────────────────────
+    # Load the human texts
     print('[1/7] Loading human texts …')
     records = [json.loads(l) for l in Path(args.human_file).read_text(encoding='utf-8').splitlines() if l.strip()]
 
@@ -66,7 +66,7 @@ def main():
 
     print(f'      train={len(by_split["train"]):,}  val={len(by_split["val"]):,}  test={len(by_split["test"]):,}')
 
-    # ── Subsample train ───────────────────────────────────────────────────────
+    # Subsample the train dat
     rng = np.random.default_rng(RANDOM_SEED)
     train_texts = by_split['train']
     if len(train_texts) > args.subsample:
@@ -76,7 +76,7 @@ def main():
     else:
         print(f'\n[2/7] Using full train: {len(train_texts):,}')
 
-    # ── Fit TF-IDF ────────────────────────────────────────────────────────────
+    # Fit TF-IDF
     print(f'\n[3/7] Fitting TF-IDF  (char_wb n-grams 2-5, max_features={args.max_features:,}) …')
     t0 = time.time()
     vectorizer = TfidfVectorizer(
@@ -90,7 +90,7 @@ def main():
     print(f'      Done in {time.time()-t0:.1f}s  —  vocab size: {len(vectorizer.vocabulary_):,}')
     print(f'      Matrix shape: {X_train_sparse.shape}  nnz: {X_train_sparse.nnz:,}')
 
-    # ── Fit TruncatedSVD ──────────────────────────────────────────────────────
+    # Fit TruncatedSVD 
     print(f'\n[4/7] Fitting TruncatedSVD  (n_components={args.svd_dims}) …')
     t0 = time.time()
     svd = TruncatedSVD(n_components=args.svd_dims, random_state=RANDOM_SEED)
@@ -98,18 +98,18 @@ def main():
     var_retained = svd.explained_variance_ratio_.sum()
     print(f'      Done in {time.time()-t0:.1f}s  —  variance retained: {var_retained:.1%}')
 
-    # ── Fit StandardScaler ────────────────────────────────────────────────────
+    # Fit StandardScaler
     scaler = StandardScaler()
     X_train = scaler.fit_transform(X_train_svd)
 
-    # ── Fit OneClassSVM ───────────────────────────────────────────────────────
+    # Fit OneClassSVM 
     print(f'\n[5/7] Fitting OneClassSVM  (nu={args.nu}, kernel=rbf, gamma=scale) …')
     t0 = time.time()
     ocsvm = OneClassSVM(kernel='rbf', nu=args.nu, gamma='scale')
     ocsvm.fit(X_train)
     print(f'      Done in {time.time()-t0:.1f}s  —  support vectors: {ocsvm.support_vectors_.shape[0]:,}')
 
-    # ── Evaluate on human val/test ────────────────────────────────────────────
+    # Evaluate on human val/test
     print('\n[6/7] Evaluating on human val / test …')
 
     def transform(texts: list[str]) -> np.ndarray:
@@ -134,7 +134,7 @@ def main():
     for r in human_results:
         print(f'  {r["split"]:<20} {r["n"]:>8,}  {r["fpr"]:>7.2%}  {r["score_mean"]:>12.4f}')
 
-    # ── Evaluate on AI text + threshold selection ─────────────────────────────
+    # Evaluate on AI text + threshold selection
     print('\n[7/7] Evaluating on AI text + selecting threshold on val …')
     ai_recs      = [json.loads(l) for l in Path(args.ai_file).read_text(encoding='utf-8').splitlines() if l.strip()]
     ai_val_texts  = [r['text'] for r in ai_recs if r.get('split') == 'val']
@@ -196,7 +196,7 @@ def main():
     print(f'    TPR (AI detected)        : {tpr_ai:.2%}')
     print(f'\n  Score means  —  human test: {scores_test.mean():.3f}  AI: {scores_ai.mean():.3f}')
 
-    # ── Save artifacts ────────────────────────────────────────────────────────
+    # Save artifacts
     joblib.dump(vectorizer, MODEL_DIR / 'tfidf_vectorizer.joblib')
     joblib.dump(svd,        MODEL_DIR / 'svd_transformer.joblib')
     joblib.dump(scaler,     MODEL_DIR / 'scaler.joblib')
@@ -234,7 +234,7 @@ def main():
         encoding='utf-8'
     )
 
-    # ── Plot ──────────────────────────────────────────────────────────────────
+    # Plot
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
 
     lo   = min(scores_test.min(), scores_ai.min())

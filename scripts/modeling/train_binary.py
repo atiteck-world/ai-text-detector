@@ -54,14 +54,14 @@ from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 from tqdm import tqdm
 
-# ── Paths ─────────────────────────────────────────────────────────────────────
+# ------- Paths ------------------------------
 
 ROOT      = Path(__file__).resolve().parents[2]
 MODEL_DIR = ROOT / 'models/binary'
 
 RANDOM_SEED = 42
 
-# ── German word lists (same as stylometric script) ────────────────────────────
+# German word lists (the same as the stylometric script)
 
 FUNCTION_WORDS = {
     'der', 'die', 'das', 'ein', 'eine', 'einer', 'einem', 'einen', 'eines',
@@ -146,7 +146,7 @@ def extract_batch(texts, desc=''):
     return np.vstack([extract_features(t) for t in tqdm(texts, desc=desc, unit='sent', leave=False)])
 
 
-# ── Main ──────────────────────────────────────────────────────────────────────
+# ---------- Main Loop ----------------
 
 def main():
     parser = argparse.ArgumentParser()
@@ -161,7 +161,7 @@ def main():
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(RANDOM_SEED)
 
-    # ── Load all records ──────────────────────────────────────────────────────
+    # Load all the records
     print('[1/6] Loading data …')
     records = [json.loads(l) for l in Path(args.human_file).read_text(encoding='utf-8').splitlines() if l.strip()]
     by_split = {'train': [], 'val': [], 'test': []}
@@ -174,13 +174,13 @@ def main():
             rec = json.loads(line)
             ai_by_split[rec['split']].append(rec['text'])
 
-    # Subsample AI training sentences (cap at --n_ai, shuffle for reproducibility)
+    # Subsample the AI training sentences (cap at --n_ai, shuffle for reproducibility)
     rng.shuffle(ai_by_split['train'])
     ai_train = ai_by_split['train'] if args.n_ai is None else ai_by_split['train'][:args.n_ai]
     ai_val   = ai_by_split['val']
     ai_test  = ai_by_split['test']
 
-    # Subsample human training data
+    # Subsample the human training data
     human_train_all = by_split['train']
     if args.n_human is None or args.n_human >= len(human_train_all):
         human_train = human_train_all
@@ -194,7 +194,7 @@ def main():
     print(f'      Human  val  : {len(human_val):,}  |  AI val  : {len(ai_val):,}')
     print(f'      Human  test : {len(human_test):,}  |  AI test : {len(ai_test):,}')
 
-    # ── Feature extraction ────────────────────────────────────────────────────
+    # Feature extraction
     print('\n[2/6] Extracting stylometric features …')
     X_sty_human_tr = extract_batch(human_train, 'stylo human train')
     X_sty_ai_tr    = extract_batch(ai_train,    'stylo AI train   ')
@@ -247,7 +247,7 @@ def main():
     X_val   = scaler.transform(X_val)
     X_test  = scaler.transform(X_test)
 
-    # ── Train classifiers ─────────────────────────────────────────────────────
+    # The Train classifiers
     print('\n[5/6] Training classifiers …')
     classifiers = {
         'LogisticRegression': LogisticRegression(C=1.0, max_iter=1000, class_weight='balanced', random_state=RANDOM_SEED),
@@ -265,7 +265,7 @@ def main():
         clf.fit(X_train, y_train)
         elapsed = time.time() - t0
 
-        # Score on validation set for model selection
+        # Score on validation set for the model selection
         if hasattr(clf, 'predict_proba'):
             val_scores = clf.predict_proba(X_val)[:, 1]
         elif hasattr(clf, 'decision_function'):
@@ -294,9 +294,9 @@ def main():
 
     print(f'\n      Best classifier: {best_name}  (val AUC={best_val_auc:.4f})')
 
-    # ── Threshold selection on val ────────────────────────────────────────────
+    # Threshold selection on val set
     fpr_v, tpr_v, thr_v = roc_curve(y_val, best_val_scores)
-    # Criterion: lowest FPR while keeping val TPR ≥ 80 %
+    # Criterion: lowest the FPR while keeping val TPR ≥ 80 %
     MIN_TPR = 0.80
     valid   = tpr_v >= MIN_TPR
     if valid.any():
@@ -319,7 +319,7 @@ def main():
     else:
         best_scores = best_clf.predict(X_test).astype(float)
 
-    # ── Detailed evaluation of best model ─────────────────────────────────────
+    # Detailed evaluation of the best model
     print(f'\n[6/6] Detailed evaluation on TEST set — {best_name} …')
     best_auc = roc_auc_score(y_test, best_scores)
 
@@ -357,7 +357,7 @@ def main():
         if idx < len(thresholds):
             print(f'  {target_tpr:.0%}          {fpr_r[idx]:.2%}        {thresholds[idx]:.4f}')
 
-    # ── Save ──────────────────────────────────────────────────────────────────
+    # Save Model files
     joblib.dump(best_clf, MODEL_DIR / 'best_model.joblib')
     joblib.dump(scaler,   MODEL_DIR / 'scaler.joblib')
     joblib.dump(tfidf,    MODEL_DIR / 'tfidf.joblib')
@@ -390,7 +390,7 @@ def main():
                     indent=2), encoding='utf-8'
     )
 
-    # ── Plots ──────────────────────────────────────────────────────────────────
+    # Plots
     scores_human = best_scores[y_test == 0]
     scores_ai    = best_scores[y_test == 1]
 

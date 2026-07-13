@@ -35,14 +35,14 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import OneClassSVM
 from tqdm import tqdm
 
-# ── Paths ─────────────────────────────────────────────────────────────────────
+# ------Paths --------------------------------
 
 ROOT      = Path(__file__).resolve().parents[2]
 MODEL_DIR = ROOT / 'models/stylometric'
 
 RANDOM_SEED = 42
 
-# ── German word lists ─────────────────────────────────────────────────────────
+# --German word lists -----------------
 
 FUNCTION_WORDS = {
     'der', 'die', 'das', 'ein', 'eine', 'einer', 'einem', 'einen', 'eines',
@@ -102,7 +102,7 @@ FEATURE_NAMES = [
 ]
 
 
-# ── Feature extraction ────────────────────────────────────────────────────────
+# Feature extraction 
 
 def extract_features(text: str) -> np.ndarray:
     words_raw = text.split()
@@ -113,13 +113,13 @@ def extract_features(text: str) -> np.ndarray:
     tokens = [t for t in tokens if t]
     n_tok = len(tokens) or 1
 
-    # ── Length ────────────────────────────────────────────────────────────────
+    #  Length 
     word_count       = n
     avg_word_len     = np.mean([len(t) for t in tokens]) if tokens else 0
     long_word_ratio  = sum(1 for t in tokens if len(t) > 10) / n_tok
     type_token_ratio = len(set(tokens)) / n_tok
 
-    # ── German-ness ───────────────────────────────────────────────────────────
+    #  German-ness 
     umlaut_ratio    = sum(1 for t in tokens if re.search(r'[äöüÄÖÜß]', t)) / n_tok
     # Compound nouns: capitalised tokens longer than 12 chars (mid-sentence)
     mid_words        = words_raw[1:]  # skip sentence-initial capital
@@ -131,7 +131,7 @@ def extract_features(text: str) -> np.ndarray:
     uppercase_mid    = sum(1 for c in text[1:] if c.isupper())
     uppercase_mid_ratio = uppercase_mid / n_chars
 
-    # ── Punctuation ───────────────────────────────────────────────────────────
+    # Punctuation
     comma_per_word      = text.count(',')  / n
     semicolon_per_word  = text.count(';')  / n
     colon_per_word      = text.count(':')  / n
@@ -140,7 +140,7 @@ def extract_features(text: str) -> np.ndarray:
     ends_question       = float(text.rstrip().endswith('?'))
     ends_exclamation    = float(text.rstrip().endswith('!'))
 
-    # ── Grammar ───────────────────────────────────────────────────────────────
+    # Grammar
     def ratio(word_set):
         return sum(1 for t in tokens if t in word_set) / n_tok
 
@@ -151,7 +151,7 @@ def extract_features(text: str) -> np.ndarray:
     discourse_marker_ratio = ratio(DISCOURSE)
     hedging_ratio         = ratio(HEDGING)
 
-    # ── Structure ─────────────────────────────────────────────────────────────
+    # Structure
     syllable_counts       = [max(1, len(_VOWELS.findall(t))) for t in tokens if t]
     avg_syllables_per_word = np.mean(syllable_counts) if syllable_counts else 1.0
     # Clause density: subordinating conjunctions per word
@@ -175,7 +175,7 @@ def extract_batch(texts: list[str], desc: str = '') -> np.ndarray:
     return np.vstack([extract_features(t) for t in tqdm(texts, desc=desc, unit='sent')])
 
 
-# ── Main ──────────────────────────────────────────────────────────────────────
+# -----------------Main -------------------------------
 
 def main():
     parser = argparse.ArgumentParser()
@@ -188,7 +188,7 @@ def main():
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     print(f'Features: {len(FEATURE_NAMES)}  —  {FEATURE_NAMES}\n')
 
-    # ── Load human texts ──────────────────────────────────────────────────────
+    # Load the human texts 
     print('[1/6] Loading human texts …')
     records   = [json.loads(l) for l in Path(args.human_file).read_text(encoding='utf-8').splitlines() if l.strip()]
     by_split  = {'train': [], 'val': [], 'test': []}
@@ -202,7 +202,7 @@ def main():
         idx = rng.choice(len(train_texts), size=args.subsample, replace=False)
         train_texts = [train_texts[i] for i in sorted(idx)]
 
-    # ── Extract features ──────────────────────────────────────────────────────
+    # Extract features 
     print('\n[2/6] Extracting stylometric features …')
     X_train = extract_batch(train_texts,     'train')
     X_val   = extract_batch(by_split['val'], 'val  ')
@@ -210,7 +210,7 @@ def main():
 
     print(f'      Feature matrix shape: {X_train.shape}')
 
-    # ── Scale + fit OC-SVM ────────────────────────────────────────────────────
+    # Scale + fit OC-SVM
     print('\n[3/6] Fitting StandardScaler …')
     scaler  = StandardScaler()
     X_train = scaler.fit_transform(X_train)
@@ -223,13 +223,13 @@ def main():
     ocsvm.fit(X_train)
     print(f'      Done in {time.time()-t0:.1f}s  —  support vectors: {ocsvm.support_vectors_.shape[0]:,}')
 
-    # ── Human evaluation ──────────────────────────────────────────────────────
+    # Human evaluation 
     print('\n[5/6] Evaluating on human val / test …')
     for name, X in [('train', X_train), ('val', X_val), ('test', X_test)]:
         fpr = (ocsvm.predict(X) == -1).mean()
         print(f'      {name:<8} FPR={fpr:.2%}  score_mean={ocsvm.decision_function(X).mean():.3f}')
 
-    # ── AI evaluation ─────────────────────────────────────────────────────────
+    # AI evaluation 
     print('\n[6/6] Evaluating on AI text + selecting threshold on val …')
     ai_recs       = [json.loads(l) for l in Path(args.ai_file).read_text(encoding='utf-8').splitlines() if l.strip()]
     ai_val_texts  = [r['text'] for r in ai_recs if r.get('split') == 'val']
@@ -306,7 +306,7 @@ def main():
     for fname, d, hm, am in separations:
         print(f'  {fname:<28} {d:>8.3f}  {hm:>10.4f}  {am:>10.4f}')
 
-    # ── Save ──────────────────────────────────────────────────────────────────
+    # ---------------Save -------------------------------------------
     joblib.dump(scaler, MODEL_DIR / 'scaler.joblib')
     joblib.dump(ocsvm,  MODEL_DIR / 'ocsvm_model.joblib')
     (MODEL_DIR / 'eval_results.json').write_text(json.dumps({
@@ -333,7 +333,7 @@ def main():
         encoding='utf-8'
     )
 
-    # ── Plots ──────────────────────────────────────────────────────────────────
+    # Plots
     fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 
     # Score distributions + ROC

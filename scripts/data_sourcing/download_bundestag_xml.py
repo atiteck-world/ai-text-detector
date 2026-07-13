@@ -1,11 +1,10 @@
 """
-Script 00: Download Bundestag Plenary Protocol ZIP Files
+Script: Download Bundestag Plenary Protocol ZIP Files
 ========================================================
 Discovers download URLs from the Bundestag open data page and downloads
-ZIP archives for the requested parliamentary periods (Wahlperioden).
+ZIP archives for the requested parliamentary periods.
 
 Downloads go to: data/raw/bundestag/ppXX/
-Already-present periods are skipped automatically.
 
 Source: https://www.bundestag.de/services/opendata/plenarprotokolle
 
@@ -24,12 +23,12 @@ from pathlib import Path
 import requests
 from tqdm import tqdm
 
-# ── Paths ─────────────────────────────────────────────────────────────────────
+# ----------------Paths --------------------
 
 ROOT    = Path(__file__).resolve().parents[2]
 RAW_DIR = ROOT / 'data/raw/bundestag'
 
-# ── Bundestag AJAX endpoint for the plenary protocols page ────────────────────
+# Bundestag AJAX endpoint for the plenary protocols page
 
 AJAX_URL    = ('https://www.bundestag.de/ajax/filterlist/de/'
                'services/opendata/plenarprotokolle/488214-488214')
@@ -37,9 +36,8 @@ BASE_URL    = 'https://www.bundestag.de'
 USER_AGENT  = 'ai-text-detector-research/1.0 (academic)'
 DELAY_S     = 2.0   # polite delay between requests
 
-# ── Default periods to download (excluding already-downloaded 11,15,17,19) ───
-
-DEFAULT_PERIODS = [15, 16, 17, 18, 19]
+# Default periods to download
+DEFAULT_PERIODS = [14, 15, 16, 17, 18, 19]
 
 
 def discover_urls(session: requests.Session) -> dict[int, str]:
@@ -127,12 +125,12 @@ def main():
     session = requests.Session()
     session.headers['User-Agent'] = USER_AGENT
 
-    # ── Discover URLs ─────────────────────────────────────────────────────────
+    # Discover URLs
     print('[1/3] Discovering download URLs from bundestag.de …')
     all_urls = discover_urls(session)
     print(f'      Found {len(all_urls)} periods: {sorted(all_urls.keys())}')
 
-    # ── Filter to requested periods ───────────────────────────────────────────
+    # Filter to requested periods
     to_download = []
     for p in sorted(args.periods):
         out_dir = RAW_DIR / f'pp{p:02d}'
@@ -156,13 +154,13 @@ def main():
         print('\n[dry run] Exiting without downloading.')
         return
 
-    # ── Download and extract ──────────────────────────────────────────────────
+    # Download and extract
     print('\n[3/3] Downloading and extracting …\n')
     tmp_dir = RAW_DIR / '_tmp'
     tmp_dir.mkdir(parents=True, exist_ok=True)
 
     for p, url in to_download:
-        print(f'  ── Period {p} ──────────────────────────────')
+        print(f'  ---- Period {p} ---------')
         zip_path = tmp_dir / f'pp{p:02d}.zip'
         out_dir  = RAW_DIR / f'pp{p:02d}'
 
@@ -182,7 +180,7 @@ def main():
     except OSError:
         pass
 
-    print('\nDone. Run 03_bundestag_scraper_remaining.py to process the files.')
+    print('\nDone. Run scraper script to process the files.')
 
 
 if __name__ == '__main__':

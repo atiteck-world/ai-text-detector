@@ -31,7 +31,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import OneClassSVM
 from transformers import BertModel, BertTokenizer
 
-# ── Paths ─────────────────────────────────────────────────────────────────────
+# ------- Paths -------------------------
 
 ROOT      = Path(__file__).resolve().parents[2]
 EMB_DIR   = ROOT / 'data/processed/embeddings'
@@ -41,7 +41,7 @@ MODEL_DIR = ROOT / 'models'
 RANDOM_SEED = 42
 
 
-# ── Main ──────────────────────────────────────────────────────────────────────
+# -------Main Loop 0-----------
 
 def main():
     parser = argparse.ArgumentParser()
@@ -55,7 +55,7 @@ def main():
 
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
-    # ── Load ──────────────────────────────────────────────────────────────────
+    # Load embeddings
     emb_file = EMB_DIR / f'human_embeddings_pca{args.pca}.npy'
     print(f'[1/6] Loading {emb_file.name} …')
     X = np.load(str(emb_file))
@@ -72,7 +72,7 @@ def main():
     test_idx  = np.where(splits == 'test')[0]
     print(f'      train={len(train_idx):,}  val={len(val_idx):,}  test={len(test_idx):,}')
 
-    # ── Subsample training set ────────────────────────────────────────────────
+    #Subsample training set
     rng = np.random.default_rng(RANDOM_SEED)
     if len(train_idx) > args.subsample:
         train_idx = rng.choice(train_idx, size=args.subsample, replace=False)
@@ -85,14 +85,14 @@ def main():
     X_val   = X[val_idx]
     X_test  = X[test_idx]
 
-    # ── Scale ─────────────────────────────────────────────────────────────────
+    # Scale 
     print('\n[3/6] Fitting StandardScaler on training subsample …')
     scaler  = StandardScaler()
     X_train = scaler.fit_transform(X_train)
     X_val   = scaler.transform(X_val)
     X_test  = scaler.transform(X_test)
 
-    # ── Train OC-SVM ──────────────────────────────────────────────────────────
+    # rain OC-SVM
     print(f'\n[4/6] Training OneClassSVM  (nu={args.nu}, kernel=rbf, gamma={args.gamma}) …')
     t0    = time.time()
     model = OneClassSVM(kernel='rbf', nu=args.nu, gamma=args.gamma)
@@ -101,7 +101,7 @@ def main():
     print(f'      Done in {elapsed:.1f}s')
     print(f'      Support vectors: {model.support_vectors_.shape[0]:,}')
 
-    # ── Evaluate ──────────────────────────────────────────────────────────────
+    # Evaluate
     print('\n[5/6] Evaluating …')
 
     def evaluate(X: np.ndarray, name: str) -> dict:
@@ -137,7 +137,7 @@ def main():
     for s in results['splits']:
         print(f'  {s["split"]:<20} {s["n"]:>8,}  {s["fpr"]:>7.2%}  {s["score_mean"]:>12.4f}  {s["score_std"]:>10.4f}')
 
-    # ── AI evaluation ─────────────────────────────────────────────────────────
+    # AI evaluation
     print('\n[6/6] Evaluating on AI text + selecting threshold on val …')
     ai_recs       = [json.loads(l) for l in Path(args.ai_file).read_text(encoding='utf-8').splitlines() if l.strip()]
     ai_val_texts  = [r['text'] for r in ai_recs if r.get('split') == 'val']
@@ -231,7 +231,7 @@ def main():
     results['n_ai_val']             = len(ai_val_texts)
     results['n_ai_test']            = len(ai_test_texts)
 
-    # ── Save model and results ────────────────────────────────────────────────
+    # Save model and results
     model_path   = MODEL_DIR / 'ocsvm_model.joblib'
     scaler_path  = MODEL_DIR / 'scaler.joblib'
     results_path = MODEL_DIR / 'ocsvm_results.json'
@@ -250,7 +250,7 @@ def main():
     print(f'  Scaler  : {scaler_path}')
     print(f'  Results : {results_path}')
 
-    # ── Plots ─────────────────────────────────────────────────────────────────
+    #Plots
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
 
     lo   = min(scores_test.min(), scores_ai.min())
