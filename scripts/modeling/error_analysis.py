@@ -22,7 +22,7 @@ import joblib
 import numpy as np
 from tqdm import tqdm
 
-# ── Paths ─────────────────────────────────────────────────────────────────────
+# ---------- Paths ----------------------------
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -32,7 +32,7 @@ AI_FILE     = ROOT / 'data/processed/ai/ai_sentences_all.jsonl'
 BINARY_DIR  = ROOT / 'models/binary'
 CHARGRAM_DIR = ROOT / 'models/chargram'
 
-# ── Stylometric feature extraction (mirrors train_binary.py) ──────────────────
+# Stylometric feature extraction (mirrors train_binary.py)
 
 FUNCTION_WORDS = {
     'der', 'die', 'das', 'ein', 'eine', 'einer', 'einem', 'einen', 'eines',
@@ -108,7 +108,7 @@ def extract_batch(texts: list[str], desc: str = '') -> np.ndarray:
                       for t in tqdm(texts, desc=desc, unit='sent', leave=False)])
 
 
-# ── Main ──────────────────────────────────────────────────────────────────────
+# --------------- Main --------------------------------
 
 def main():
     parser = argparse.ArgumentParser()
@@ -116,7 +116,7 @@ def main():
                         help='Examples to show per category (default: 3)')
     args = parser.parse_args()
 
-    # ── Load test data ────────────────────────────────────────────────────────
+    # Load test data
     print('[1/4] Loading test data …')
     human_texts = [json.loads(l)['text']
                    for l in HUMAN_FILE.read_text(encoding='utf-8').splitlines()
@@ -129,13 +129,13 @@ def main():
     all_labels = np.array([0] * len(human_texts) + [1] * len(ai_texts))
     print(f'      Human test: {len(human_texts):,}   AI test: {len(ai_texts):,}')
 
-    # ── Load thresholds ───────────────────────────────────────────────────────
+    # Load thresholds 
     bin_thr  = json.loads((BINARY_DIR  / 'threshold.json').read_text())['threshold']
     cgram_thr = json.loads((CHARGRAM_DIR / 'threshold.json').read_text())['threshold']
     print(f'      Binary threshold : {bin_thr:.6f}')
     print(f'      Chargram threshold: {cgram_thr:.6f}')
 
-    # ── Binary model features ─────────────────────────────────────────────────
+    # Binary model features
     print('\n[2/4] Building binary features …')
     tfidf  = joblib.load(BINARY_DIR / 'tfidf.joblib')
     svd    = joblib.load(BINARY_DIR / 'svd.joblib')
@@ -149,7 +149,7 @@ def main():
     bin_probs = clf.predict_proba(X_bin)[:, 1]
     bin_preds = (bin_probs >= bin_thr).astype(int)
 
-    # ── Char n-gram OC-SVM features ───────────────────────────────────────────
+    # Char n-gram OC-SVM features
     print('\n[3/4] Building chargram OC-SVM features …')
     cg_vec    = joblib.load(CHARGRAM_DIR / 'tfidf_vectorizer.joblib')
     cg_svd    = joblib.load(CHARGRAM_DIR / 'svd_transformer.joblib')
@@ -160,7 +160,7 @@ def main():
     cg_scores = cg_ocsvm.decision_function(X_cg)
     cg_preds  = (cg_scores <= cgram_thr).astype(int)   # 1 = AI
 
-    # ── Error analysis ────────────────────────────────────────────────────────
+    # Error analysis
     print('\n[4/4] Categorising errors …')
     records = []
     for text, label, bp, op, bprob, oscore in zip(

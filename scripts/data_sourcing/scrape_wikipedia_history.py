@@ -32,25 +32,25 @@ import mwparserfromhell
 import requests
 from tqdm import tqdm
 
-# ── Paths ─────────────────────────────────────────────────────────────────────
+# ------- Paths ----------------------------
 
 ROOT     = Path(__file__).resolve().parents[2]
 OUT_DIR  = ROOT / 'data/processed/human'
 OUT_FILE = OUT_DIR / 'wikipedia_history_sentences.jsonl'
 IDS_FILE = OUT_DIR / '.wikipedia_processed_ids'
 
-# ── Wikipedia API ─────────────────────────────────────────────────────────────
+# Wikipedia API
 
 API_URL   = 'https://de.wikipedia.org/w/api.php'
 USER_AGENT = 'ai-text-detector-research/1.0 (academic; contact: research@example.com)'
-DELAY_S   = 1.5   # seconds between API calls — polite rate limit
+DELAY_S   = 1.5   # seconds between API calls - rate limit
 
-# ── Seed categories (German history, breadth-first traversal) ─────────────────
+# Seed categories (German history, breadth-first traversal)
 # Each is a German Wikipedia category covering a distinct period or aspect
 # of German history. Subcategories are discovered automatically.
 
 SEED_CATEGORIES = [
-    # ── German history by period ─────────────────────────────────────────────
+    # German history by period
     'Geschichte (Deutschland)',
     'Geschichte der Bundesrepublik Deutschland',
     'Deutsche Demokratische Republik',
@@ -63,7 +63,7 @@ SEED_CATEGORIES = [
     'Mittelalter',
     'Völkerwanderung',
     'Antike (Deutschland)',
-    # ── Key events and regimes ───────────────────────────────────────────────
+    # Key events and regimes
     'Nationalsozialismus',
     'Zweiter Weltkrieg',
     'Erster Weltkrieg',
@@ -73,21 +73,21 @@ SEED_CATEGORIES = [
     'Deutsche Teilung',
     'Wiedervereinigung Deutschlands',
     'Kalter Krieg',
-    # ── Broader European history (context for German history) ─────────────────
+    #Broader European history (context for German history)
     'Geschichte Europas',
     'Geschichte Österreichs',
     'Europäische Geschichte',
     'Napoleonische Kriege',
 ]
 
-# ── Quality thresholds (mirrors bundestag_scraper.py) ─────────────────────────
+#Quality thresholds (mirrors bundestag_scraper.py)
 
 MIN_LEN   = 60
 MAX_LEN   = 600
 MIN_ALPHA = 0.60
 MIN_WORDS = 8
 
-# ── Helpers ───────────────────────────────────────────────────────────────────
+# Helpers
 
 _ABBREV_RE = re.compile(
     r'\b(Dr|Prof|Nr|Abs|Mrd|Mio|bzw|ca|ggf|Art|usw|etc|d\.h|z\.B|u\.a'
@@ -186,7 +186,7 @@ def api_get(params: dict, session: requests.Session) -> dict:
     return {}
 
 
-# ── Category traversal ────────────────────────────────────────────────────────
+# Category traversal
 
 def get_subcategories(cat_name: str, session: requests.Session) -> list[str]:
     """Return list of subcategory names (without 'Kategorie:' prefix)."""
@@ -301,7 +301,7 @@ def wikitext_to_sentences(wikitext: str) -> list[str]:
     return sentences
 
 
-# ── Main ──────────────────────────────────────────────────────────────────────
+# --------------- Main -------------------------
 
 def main():
     parser = argparse.ArgumentParser()
@@ -318,7 +318,7 @@ def main():
     session = requests.Session()
     session.headers.update({'User-Agent': USER_AGENT})
 
-    # ── Resume state ──────────────────────────────────────────────────────────
+    # Resume state 
     processed_ids: set[int] = set()
     seen_hashes:   set[str] = set()
     saved = 0
@@ -336,7 +336,7 @@ def main():
     ids_fh = open(IDS_FILE, 'a')
     out_fh = open(OUT_FILE, 'a', encoding='utf-8')
 
-    # ── Category BFS ──────────────────────────────────────────────────────────
+    # Category BFS 
     print(f'\nTarget  : {args.target:,} sentences')
     print(f'Max depth: {args.depth}')
     print('\nCollecting article IDs via category BFS …')

@@ -29,7 +29,7 @@ import argparse
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-# ── Config ────────────────────────────────────────────────────────────────────
+# --------------- Configuration -----------------------------
 
 MIN_SENTENCE_LEN  = 60     # characters
 MAX_SENTENCE_LEN  = 600    # characters
@@ -37,7 +37,7 @@ MIN_SPEECH_LEN    = 300    # minimum characters for a speech block
 MIN_ALPHA_RATIO   = 0.60   # at least 60% alphabetic characters
 MIN_WORD_COUNT    = 8      # minimum words per sentence
 
-# ── German function words — used in truncation detection ──────────────────────
+# German function words , for truncation detection
 
 GERMAN_FUNCTION_WORDS = {
     'zu', 'in', 'an', 'auf', 'im', 'am', 'um', 'ob', 'da', 'so',
@@ -48,7 +48,7 @@ GERMAN_FUNCTION_WORDS = {
     'wer', 'wo', 'nun', 'ja', 'dr.', 'nr.', 'bzw', 'etc', 'ggf',
 }
 
-# ── Noise line patterns ───────────────────────────────────────────────────────
+#Noise line patterns
 
 NOISE_PATTERNS = [
     r'^\s*\d+\s*$',
@@ -89,33 +89,33 @@ NOISE_PATTERNS = [
 
 NOISE_RE = [re.compile(p, re.IGNORECASE) for p in NOISE_PATTERNS]
 
-# ── Ceremonial / procedural sentence patterns ─────────────────────────────────
+# Ceremonial / procedural sentence patterns
 
 CEREMONIAL_PATTERNS = [
     # Greetings and welcomes
     r'^Ich\s+begrüße\b',
-    r'\bbegrüße\s+ich\b',                          # "... begrüße ich ..." (verb-subject)
-    r'^Ich\s+freue\s+mich.*begrüß',                # "Ich freue mich, ... begrüßen zu dürfen"
-    r'\bherzlich\s+willkommen\b',                   # "herzlich willkommen"
-    r'^Im\s+Namen\s+des\s+Hauses\b',               # institutional greeting opener
-    r'^Mein\s+herzlicher?\s+Gruß\b',               # "Mein herzlicher Gruß gilt"
-    r'^Wir\s+freuen\s+uns\b',                      # "Wir freuen uns (sehr|,)"
+    r'\bbegrüße\s+ich\b',                     
+    r'^Ich\s+freue\s+mich.*begrüß',                
+    r'\bherzlich\s+willkommen\b',               
+    r'^Im\s+Namen\s+des\s+Hauses\b',             
+    r'^Mein\s+herzlicher?\s+Gruß\b',              
+    r'^Wir\s+freuen\s+uns\b',                      
     r'^Herzliche\s+Glückwünsche',
     r'^Ich\s+gratuliere\b',
     r'zum\s+\d+\.\s+Geburtstag\s+gratulier',
     r'^Ich\s+darf\s+.{0,40}\s+bitten.*Platz',
-    r'^Ich\s+bitte\s+die\s+Abgeordneten\b',        # seating instruction
-    r'\bbitte\s+ich\s+Sie,\s+sich\b',              # "bitte ich Sie, sich zu erheben"
+    r'^Ich\s+bitte\s+die\s+Abgeordneten\b',        
+    r'\bbitte\s+ich\s+Sie,\s+sich\b',            
     r'^Ich\s+möchte.*bitten.*Platz\s+zu\s+nehmen',
     # Session management
     r'^Die\s+Sitzung\s+ist\s+(eröffnet|geschlossen|unterbrochen)',
-    r'\bunterbrochene\s+Sitzung\s+ist\s+wieder',   # "die unterbrochene Sitzung ist wieder"
+    r'\bunterbrochene\s+Sitzung\s+ist\s+wieder',
     r'^Ich\s+eröffne\s+die\s+(Sitzung|Wahl|Aussprache)',
     r'^Ich\s+unterbreche\s+die\s+Sitzung',
-    r'\bunterbreche\s+ich\s+die\s+Sitzung\b',      # verb-subject order
-    r'^Ich\s+schließe\s+die',                       # close any procedural item
+    r'\bunterbreche\s+ich\s+die\s+Sitzung\b', 
+    r'^Ich\s+schließe\s+die',                  
     r'^Ich\s+rufe\s+.{0,40}\s+auf\s*[.:]',
-    r'^Ich\s+bitte\s+jetzt\b',                     # "Ich bitte jetzt um/die..."
+    r'^Ich\s+bitte\s+jetzt\b',                 
     # Voting procedures
     r'^Die\s+Wahl\s+findet',
     r'^Gewählt\s+ist,\s+wer',
@@ -133,12 +133,12 @@ CEREMONIAL_PATTERNS = [
     # Vote results
     r'Jastimmen.*Neinstimmen.*Enthaltungen',
     r'Mit\s+Ja\s+haben\s+gestimmt',
-    r'\bMit\s+Ja\s+haben\s+\d+',                  # "Mit Ja haben 357 Abgeordnete"
+    r'\bMit\s+Ja\s+haben\s+\d+',       
     r'Es\s+wurden\s+\d+\s+Stimmen\s+abgegeben',
     r'\d+\s+Jastimmen\s+bei\s+\d+\s+Neinstimmen',
     r'ungültige\s+Stimmen',
     r'Beschlussfähigkeit.*festgestellt',
-    r'Stimmen\s+der\s+Mehrheit\s+der\s+Mitglieder', # election result declaration
+    r'Stimmen\s+der\s+Mehrheit\s+der\s+Mitglieder',
     r'Werden\s+weitere\s+Vorschläge\s+gemacht',
     r'Nehmen\s+Sie\s+die\s+Wahl\s+an',
     r'^Ich\s+stelle\s+fest.*Stimmen\s+der',
@@ -186,7 +186,7 @@ CEREMONIAL_PATTERNS = [
 
 CEREMONIAL_RE = [re.compile(p, re.IGNORECASE) for p in CEREMONIAL_PATTERNS]
 
-# ── Speaker detection ─────────────────────────────────────────────────────────
+# Speaker detection
 
 NON_SPEAKER_WORDS = {
     'inhalt', 'tagesordnung', 'redetext', 'stenografischer',
@@ -197,7 +197,7 @@ NON_SPEAKER_WORDS = {
 NAME_TOKEN_RE  = re.compile(r'[A-ZÄÖÜ][a-zäöüß]{2,}')
 SPEAKER_RE     = re.compile(r'^([A-ZÄÖÜ][a-zA-ZäöüÄÖÜß\s\.\-,\(\)/]+?):\s*$')
 
-# ── Abbreviation protection ───────────────────────────────────────────────────
+# Abbreviation protection 
 
 ABBREVS = [
     'Dr', 'Prof', 'Nr', 'Abs', 'Abb', 'Vgl', 'vgl', 'Parl',
@@ -206,7 +206,7 @@ ABBREVS = [
 ]
 ABBREV_RE = re.compile(r'\b(' + '|'.join(re.escape(a) for a in ABBREVS) + r')\.')
 
-# ── Page header patterns ──────────────────────────────────────────────────────
+# Page header patterns
 
 PAGE_HEADER_RE = re.compile(
     r'^(?:Alterspräsident(?:in|en)?|Vizepräsident(?:in|en)?'
@@ -228,7 +228,7 @@ SPEAKER_BLEED_RE = re.compile(
     r':\s+'
 )
 
-# ── Quality filters ───────────────────────────────────────────────────────────
+# Quality filters
 
 def is_noise(line: str) -> bool:
     for pattern in NOISE_RE:
@@ -348,7 +348,7 @@ def passes_quality_filter(text: str) -> bool:
     return True
 
 
-# ── Text cleaning ─────────────────────────────────────────────────────────────
+# Text cleaning
 
 def clean_text(text: str) -> str:
     """Clean extracted speech text."""
@@ -381,7 +381,7 @@ def clean_text(text: str) -> str:
     return text
 
 
-# ── Sentence splitting ────────────────────────────────────────────────────────
+# Sentence splitting 
 
 def split_sentences(text: str) -> list[str]:
     """Split speech text into individual sentences."""
@@ -398,14 +398,14 @@ def split_sentences(text: str) -> list[str]:
     return sentences
 
 
-# ── Hashing ───────────────────────────────────────────────────────────────────
+# Hashing
 
 def sha256_hash(text: str) -> str:
     """SHA-256 hash for deduplication."""
     return hashlib.sha256(text.strip().lower().encode()).hexdigest()
 
 
-# ── XML parser ────────────────────────────────────────────────────────────────
+# XML parser
 
 def parse_protocol_xml(xml_path: Path) -> dict:
     """Parse a Bundestag protocol XML file and extract speech blocks."""
@@ -464,7 +464,7 @@ def parse_protocol_xml(xml_path: Path) -> dict:
     }
 
 
-# ── Main ──────────────────────────────────────────────────────────────────────
+# Main
 
 def main():
     parser = argparse.ArgumentParser(

@@ -50,7 +50,7 @@ from pathlib import Path
 import requests
 import ollama
 
-# ── Paths ─────────────────────────────────────────────────────────────────────
+# -----Paths--------------------
 
 ROOT    = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / 'data/processed/ai'
@@ -60,18 +60,18 @@ HUMAN_SOURCES = {
     'historical': ROOT / 'data/processed/human/wikipedia_history_sentences.jsonl',
 }
 
-# ── eTeach API ────────────────────────────────────────────────────────────────
+# eTeach API
 
 ETEACH_URL = 'https://ki.eteach-thueringen.de/api/v1/chat/completions'
 
-# ── Quality thresholds ────────────────────────────────────────────────────────
+# Quality thresholds
 
 MIN_LEN   = 60
 MAX_LEN   = 600
 MIN_ALPHA = 0.60
 MIN_WORDS = 8
 
-# ── Helpers ───────────────────────────────────────────────────────────────────
+#Helpers 
 
 _ABBREV_RE = re.compile(
     r'\b(Dr|Prof|Nr|Abs|Parl|Mrd|Mio|bzw|ca|ggf|Art|usw|etc|d\.h|z\.B|u\.a)\.',
@@ -172,7 +172,7 @@ def build_few_shot_prompt(examples: list[str], domain: str) -> list[dict]:
     ]
 
 
-# ── Backend calls ─────────────────────────────────────────────────────────────
+#Backend calls
 
 def call_ollama(model: str, messages: list[dict], temp: float, seed: int) -> str:
     response = ollama.chat(
@@ -197,7 +197,7 @@ def call_eteach(model: str, messages: list[dict], temp: float,
             'messages':    messages,
             'temperature': temp,
             # seed not guaranteed by all OpenAI-compatible servers
-            # but include it for best-effort reproducibility
+            # but it is included for best effort reproducibility
             'seed':        42,
         },
         timeout=90,
@@ -206,7 +206,7 @@ def call_eteach(model: str, messages: list[dict], temp: float,
     return response.json()['choices'][0]['message']['content'].strip()
 
 
-# ── Main ──────────────────────────────────────────────────────────────────────
+# ------------- Main -------------------------------
 
 def main():
     parser = argparse.ArgumentParser(
