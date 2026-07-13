@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Data — too large for git (4.7 GB)
+data/raw/
+data/processed/
+data/compiled/
+
+# Trained model binaries — reproducible by running train scripts
+models/*.joblib
+models/**/*.joblib
+models/*.npy
+models/**/*.npy
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Secrets / API keys
+.env
+*.key
+
+# Scraper resume-state sidecar files
+.wikipedia_processed_ids
+*.processed_ids

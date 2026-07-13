@@ -1,0 +1,38 @@
+{
+  "best_classifier": "LogisticRegression",
+  "val_auc": 0.9659,
+  "test_auc": 0.9655,
+  "opt_threshold": 0.774519,
+  "val_fpr_at_threshold": 0.0282,
+  "val_tpr_at_threshold": 0.8,
+  "test_fpr_default": 0.0859,
+  "test_tpr_default": 0.8931,
+  "test_fpr_tuned": 0.0283,
+  "test_tpr_tuned": 0.7979,
+  "n_human_train": 320000,
+  "n_ai_train": 320000,
+  "n_human_val": 40000,
+  "n_ai_val": 40000,
+  "n_human_test": 40000,
+  "n_ai_test": 40000,
+  "all_classifiers": {
+    "LogisticRegression": {
+      "val_auc": 0.9659,
+      "val_fpr": 0.0859,
+      "val_tpr": 0.895,
+      "time_s": 2.0
+    },
+    "LinearSVC": {
+      "val_auc": 0.9659,
+      "val_fpr": 0.0839,
+      "val_tpr": 0.8932,
+      "time_s": 8.2
+    },
+    "RandomForest": {
+      "val_auc": 0.9655,
+      "val_fpr": 0.083,
+      "val_tpr": 0.8939,
+      "time_s": 239.5
+    }
+  }
+}

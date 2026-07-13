@@ -1,0 +1,53 @@
+{
+  "features": "char_wb_tfidf",
+  "ngram_range": [
+    2,
+    5
+  ],
+  "max_features": 50000,
+  "svd_dims": 300,
+  "variance_retained": 0.2993,
+  "nu": 0.05,
+  "auc_roc": 0.512,
+  "opt_threshold": 221.282852,
+  "val_fpr_at_threshold": 0.7424,
+  "val_tpr_at_threshold": 0.8,
+  "test_fpr_default": 0.043,
+  "test_tpr_default": 0.0223,
+  "test_fpr_tuned": 0.7411,
+  "test_tpr_tuned": 0.8032,
+  "n_human_test": 40000,
+  "n_ai_val": 40000,
+  "n_ai_test": 40000,
+  "score_human": {
+    "mean": 158.4476,
+    "std": 99.815
+  },
+  "score_ai": {
+    "mean": 151.9677,
+    "std": 81.0426
+  },
+  "human_splits": [
+    {
+      "split": "train_subsample",
+      "n": 100000,
+      "fpr": 0.0501,
+      "score_mean": 151.7219,
+      "score_std": 99.5593
+    },
+    {
+      "split": "val",
+      "n": 40000,
+      "fpr": 0.0436,
+      "score_mean": 158.4085,
+      "score_std": 99.6469
+    },
+    {
+      "split": "test",
+      "n": 40000,
+      "fpr": 0.043,
+      "score_mean": 158.4476,
+      "score_std": 99.815
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "fpr_human_test": 0.051,
+  "tpr_ai": 0.017,
+  "auc_roc": 0.5287,
+  "n_human_test": 54970,
+  "n_ai": 1000,
+  "score_human": {
+    "mean": 143.0489,
+    "std": 86.5397
+  },
+  "score_ai": {
+    "mean": 135.6169,
+    "std": 62.1246
+  }
+}
