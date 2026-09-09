@@ -8,12 +8,20 @@ Writes data/processed/embeddings/human_embeddings.npy  — float32 array (N, 768
 Checkpoint/resume: embeddings already saved to the .npy are skipped on restart.
 Progress and estimated time are printed to stdout.
 
+--train_sample caps how many TRAIN-split sentences get embedded (val/test are
+always embedded in full, since evaluation needs them complete). Useful when
+only a downstream subsample is ever actually used for training (e.g.
+train_ocsvm.py's default --subsample 100_000) and embedding the full pool
+would be wasted CPU time.
+
 Usage:
     python scripts/preprocessing/extract_embeddings.py [--batch_size 32] [--max_length 128]
+    python scripts/preprocessing/extract_embeddings.py --train_sample 150000
 """
 
 import argparse
 import json
+import random
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -50,6 +58,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--batch_size',  type=int, default=32)
     parser.add_argument('--max_length',  type=int, default=128)
+    parser.add_argument('--train_sample', type=int, default=None,
+                        help='Cap on TRAIN-split sentences to embed (val/test always embedded in full). '
+                             'Default: no cap.')
+    parser.add_argument('--seed',        type=int, default=42,
+                        help='Seed for the --train_sample draw (default 42).')
     args = parser.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -57,8 +70,23 @@ def main():
     # ── Load records ──────────────────────────────────────────────────────────
     print(f'[1/4] Loading {INPUT_JSONL} …')
     records = [json.loads(l) for l in INPUT_JSONL.read_text(encoding='utf-8').splitlines() if l.strip()]
+    print(f'      {len(records):,} sentences available')
+
+    # ── Optionally cap the train split ────────────────────────────────────────
+    if args.train_sample is not None:
+        by_split_records = defaultdict(list)
+        for r in records:
+            by_split_records[r['split']].append(r)
+        train_records = by_split_records['train']
+        if len(train_records) > args.train_sample:
+            rng = random.Random(args.seed)
+            train_records = rng.sample(train_records, args.train_sample)
+        records = train_records + by_split_records['val'] + by_split_records['test']
+        print(f'      --train_sample {args.train_sample:,} applied (seed {args.seed}) '
+              f'-> {len(train_records):,} train + {len(by_split_records["val"]):,} val '
+              f'+ {len(by_split_records["test"]):,} test = {len(records):,} total to embed')
+
     n_total = len(records)
-    print(f'      {n_total:,} sentences')
 
     # ── Read existing splits (assigned by assign_splits_combined.py) ──────────
     print('[2/4] Reading splits from combined_sentences.jsonl …')

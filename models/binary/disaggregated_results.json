@@ -1,66 +1,71 @@
 {
   "overall": {
-    "auc": 0.9492,
-    "fpr": 0.1203,
-    "tpr": 0.8662
+    "auc": 0.9655,
+    "fpr": 0.0859,
+    "tpr": 0.8931
   },
   "by_domain": {
     "political": {
-      "auc": 0.9819,
-      "fpr": 0.0801,
-      "tpr": 0.944,
-      "n_human": 54970,
-      "n_ai": 3000
+      "auc": 0.973,
+      "fpr": 0.0725,
+      "tpr": 0.902,
+      "n_human": 20018,
+      "n_ai": 20017
     },
     "historical": {
-      "auc": 0.7697,
-      "fpr": 0.2306,
-      "tpr": 0.633,
-      "n_human": 20002,
-      "n_ai": 1000
+      "auc": 0.9572,
+      "fpr": 0.0994,
+      "tpr": 0.8843,
+      "n_human": 19982,
+      "n_ai": 19983
     }
   },
   "by_human_source": {
     "bundestag_p15": {
-      "n": 16723,
-      "fpr": 0.0872,
+      "n": 6044,
+      "fpr": 0.0824,
       "domain": "political"
     },
     "bundestag_p17": {
-      "n": 21813,
-      "fpr": 0.0863,
+      "n": 7975,
+      "fpr": 0.0776,
       "domain": "political"
     },
     "bundestag_p19": {
-      "n": 16434,
-      "fpr": 0.0646,
+      "n": 5999,
+      "fpr": 0.0558,
       "domain": "political"
     },
     "wikipedia_de_history": {
-      "n": 20002,
-      "fpr": 0.2306,
+      "n": 19982,
+      "fpr": 0.0994,
       "domain": "historical"
     }
   },
   "by_ai_model": {
+    "eteach_RedHatAI/gemma-3-4b-it-quantized_w4a16": {
+      "n": 38021,
+      "tpr": 0.9099,
+      "domain": "political"
+    },
     "ollama_llama3.1_8b": {
-      "n": 1000,
-      "tpr": 0.937,
+      "n": 493,
+      "tpr": 0.5659,
       "domain": "political"
     },
     "ollama_mistral_7b-instruct": {
-      "n": 1000,
-      "tpr": 0.959,
+      "n": 493,
+      "tpr": 0.6673,
       "domain": "political"
     },
     "ollama_qwen2.5_7b": {
-      "n": 1000,
-      "tpr": 0.936,
+      "n": 512,
+      "tpr": 0.6934,
       "domain": "political"
     },
     "ollama_qwen2_5_7b": {
-      "n": 1000,
-      "tpr": 0.633,
+      "n": 481,
+      "tpr": 0.3514,
       "domain": "historical"
     }
   }

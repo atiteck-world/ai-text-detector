@@ -23,9 +23,14 @@ Threshold selection criterion for all models: **minimise FPR subject to val TPR 
 |---|---|---|
 | Bundestag plenary protocols (pp14–pp20, excl. pp20) | Politics | ~3.1 M |
 | German Wikipedia — history categories | History | ~1.0 M |
-| AI-generated (gemma3:4b via eTeach Thuringia) | Both | ~400 K |
+| AI-generated — gemma3:4b (eTeach Thuringia) | Both | ~600 K generated, 380 K sampled |
+| AI-generated — qwen2.5:7b (Ollama) | Both | ~10 K |
+| AI-generated — mistral:7b-instruct (Ollama) | Both | ~5 K |
+| AI-generated — llama3.1:8b (Ollama) | Both | ~5 K |
 
-Training uses a balanced 400 K subset (200 K human, 200 K AI not applicable for OC-SVM) with an 80/10/10 train/val/test split (seed 42, SHA-256 deduplication).
+AI text uses four LLMs to avoid single-model artefacts biasing the detector: gemma3:4b is the primary generator (~600 K sentences), with qwen2.5, mistral, and llama3.1 each contributing a smaller supplementary batch (~5–10 K). Total AI generated: ~620 K.
+
+Training uses a balanced 400 K subset (200 K human, 200 K AI — 380 K gemma3 + 20 K across the other three models; not applicable for OC-SVM) with an 80/10/10 train/val/test split (seed 42, SHA-256 deduplication).
 
 Data files are not tracked in git (4.7 GB total). The scraping and generation scripts reproduce them.
 
@@ -83,14 +88,22 @@ python scripts/data_sourcing/scrape_wikipedia_history.py --target 1000000
 
 ### 2 — Generate AI text
 
-```bash
-# Political domain
-python scripts/data_sourcing/generate_ai_text_final.py \
-    --backend eteach --model gemma3:4b --domain political --target 200000
+Four models are used: gemma3:4b as the primary generator (large batches per domain via eTeach), plus qwen2.5, mistral, and llama3.1 as smaller supplementary batches (via local Ollama) to avoid single-model artefacts.
 
-# Historical domain
+```bash
+# Primary generator — gemma3:4b (eTeach), political + historical domains
 python scripts/data_sourcing/generate_ai_text_final.py \
-    --backend eteach --model gemma3:4b --domain historical --target 200000
+    --backend eteach --model gemma3:4b --domain political --target 300000
+python scripts/data_sourcing/generate_ai_text_final.py \
+    --backend eteach --model gemma3:4b --domain historical --target 300000
+
+# Supplementary batches — local Ollama models (~5K each, per domain)
+python scripts/data_sourcing/generate_ai_text_final.py \
+    --backend ollama --model qwen2.5:7b --domain political --target 5000
+python scripts/data_sourcing/generate_ai_text_final.py \
+    --backend ollama --model mistral:7b-instruct --domain historical --target 5000
+python scripts/data_sourcing/generate_ai_text_final.py \
+    --backend ollama --model llama3.1:8b --domain historical --target 5000
 ```
 
 ### 3 — Preprocessing

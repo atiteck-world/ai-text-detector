@@ -6,48 +6,48 @@
   ],
   "max_features": 50000,
   "svd_dims": 300,
-  "variance_retained": 0.2993,
+  "variance_retained": 0.2923,
   "nu": 0.05,
-  "auc_roc": 0.512,
-  "opt_threshold": 221.282852,
-  "val_fpr_at_threshold": 0.7424,
+  "auc_roc": 0.5089,
+  "opt_threshold": 649.56917,
+  "val_fpr_at_threshold": 0.7407,
   "val_tpr_at_threshold": 0.8,
-  "test_fpr_default": 0.043,
-  "test_tpr_default": 0.0223,
-  "test_fpr_tuned": 0.7411,
-  "test_tpr_tuned": 0.8032,
-  "n_human_test": 40000,
-  "n_ai_val": 40000,
-  "n_ai_test": 40000,
+  "test_fpr_default": 0.0473,
+  "test_tpr_default": 0.024,
+  "test_fpr_tuned": 0.7405,
+  "test_tpr_tuned": 0.7972,
+  "n_human_test": 100007,
+  "n_ai_val": 64601,
+  "n_ai_test": 64608,
   "score_human": {
-    "mean": 158.4476,
-    "std": 99.815
+    "mean": 463.5807,
+    "std": 301.5574
   },
   "score_ai": {
-    "mean": 151.9677,
-    "std": 81.0426
+    "mean": 446.1291,
+    "std": 242.2662
   },
   "human_splits": [
     {
       "split": "train_subsample",
-      "n": 100000,
-      "fpr": 0.0501,
-      "score_mean": 151.7219,
-      "score_std": 99.5593
+      "n": 300000,
+      "fpr": 0.05,
+      "score_mean": 456.2635,
+      "score_std": 300.6654
     },
     {
       "split": "val",
-      "n": 40000,
-      "fpr": 0.0436,
-      "score_mean": 158.4085,
-      "score_std": 99.6469
+      "n": 99996,
+      "fpr": 0.0484,
+      "score_mean": 461.8054,
+      "score_std": 301.1191
     },
     {
       "split": "test",
-      "n": 40000,
-      "fpr": 0.043,
-      "score_mean": 158.4476,
-      "score_std": 99.815
+      "n": 100007,
+      "fpr": 0.0473,
+      "score_mean": 463.5807,
+      "score_std": 301.5574
     }
   ]
 }

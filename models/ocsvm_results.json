@@ -3,45 +3,45 @@
   "gamma": "scale",
   "pca_dims": 100,
   "subsample": 100000,
-  "train_time_s": 201.2,
-  "n_support": 5066,
+  "train_time_s": 78.4,
+  "n_support": 5075,
   "splits": [
     {
       "split": "train_subsample",
       "n": 100000,
       "fpr": 0.05,
-      "score_mean": 142.6889,
-      "score_std": 90.2482,
-      "score_min": -202.8028,
-      "score_max": 445.3023
+      "score_mean": 140.8927,
+      "score_std": 88.4123,
+      "score_min": -219.5234,
+      "score_max": 450.3971
     },
     {
       "split": "val",
-      "n": 40000,
-      "fpr": 0.0514,
-      "score_mean": 142.5712,
-      "score_std": 90.421,
-      "score_min": -181.95,
-      "score_max": 449.3525
+      "n": 99996,
+      "fpr": 0.051,
+      "score_mean": 140.8406,
+      "score_std": 88.8329,
+      "score_min": -208.1635,
+      "score_max": 433.9355
     },
     {
       "split": "test",
-      "n": 40000,
-      "fpr": 0.0508,
-      "score_mean": 142.7273,
-      "score_std": 90.1441,
-      "score_min": -190.2307,
-      "score_max": 460.6005
+      "n": 100007,
+      "fpr": 0.0494,
+      "score_mean": 141.2109,
+      "score_std": 88.4362,
+      "score_min": -221.812,
+      "score_max": 482.5252
     }
   ],
-  "auc_roc": 0.477,
-  "opt_threshold": 213.366291,
-  "val_fpr_at_threshold": 0.7711,
-  "val_tpr_at_threshold": 0.8001,
-  "test_fpr_default": 0.0508,
-  "test_tpr_default": 0.0192,
-  "test_fpr_tuned": 0.7722,
-  "test_tpr_tuned": 0.8027,
-  "n_ai_val": 40000,
-  "n_ai_test": 40000
+  "auc_roc": 0.4832,
+  "opt_threshold": 207.796144,
+  "val_fpr_at_threshold": 0.7649,
+  "val_tpr_at_threshold": 0.8,
+  "test_fpr_default": 0.0494,
+  "test_tpr_default": 0.021,
+  "test_fpr_tuned": 0.7641,
+  "test_tpr_tuned": 0.7994,
+  "n_ai_val": 64601,
+  "n_ai_test": 64608
 }

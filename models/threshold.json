@@ -1,5 +1,5 @@
 {
-  "threshold": 213.366291,
+  "threshold": 207.796144,
   "criterion": "min_fpr_tpr>=0.80_val",
   "convention": "predict_ai_if_decision_function_le_threshold"
 }

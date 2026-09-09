@@ -134,7 +134,16 @@ def load_human_sentences(source_file: Path) -> list[str]:
     return sentences
 
 
-def build_few_shot_prompt(examples: list[str], domain: str) -> list[dict]:
+ADVERSARIAL_CLAUSE = (
+    'Wichtig für den Stil: Verwende kurze, einfache Wörter statt langer '
+    'Komposita. Vermeide Substantivketten und Fachjargon, wo es geht. '
+    'Schreibe in einem lockeren, gesprächsnahen Ton statt formell. '
+    'Baue gelegentlich Kommas, Verneinungen und Wörter wie "jedoch", '
+    '"allerdings" oder "trotzdem" ein.'
+)
+
+
+def build_few_shot_prompt(examples: list[str], domain: str, adversarial: bool = False) -> list[dict]:
     example_text = '\n'.join(f'• {s}' for s in examples)
 
     if domain == 'political':
@@ -148,6 +157,7 @@ def build_few_shot_prompt(examples: list[str], domain: str) -> list[dict]:
             f'{example_text}\n\n'
             'Formuliere fünf neue Sätze im exakt gleichen Stil und über '
             'ähnliche politische Themen. Schreibe wie ein echter Parlamentarier.\n\n'
+            + (ADVERSARIAL_CLAUSE + '\n\n' if adversarial else '') +
             'Antworte NUR auf Deutsch. Keine Nummerierung, keine Einleitung, '
             'keine Erklärungen. Nur die fünf Sätze.'
         )
@@ -162,6 +172,7 @@ def build_few_shot_prompt(examples: list[str], domain: str) -> list[dict]:
             f'{example_text}\n\n'
             'Formuliere fünf neue Sätze im exakt gleichen Stil und über '
             'ähnliche historische Themen. Schreibe wie ein Historiker.\n\n'
+            + (ADVERSARIAL_CLAUSE + '\n\n' if adversarial else '') +
             'Antworte NUR auf Deutsch. Keine Nummerierung, keine Einleitung, '
             'keine Erklärungen. Nur die fünf Sätze.'
         )
@@ -234,13 +245,18 @@ def main():
                         help='Fraction assigned to train split (default: 0.8)')
     parser.add_argument('--output',      default=None,
                         help='Output filename (default: auto-generated)')
+    parser.add_argument('--adversarial', action='store_true',
+                        help='Append a style-countering instruction targeting the known '
+                             'stylometric gap (shorter words, fewer compounds, simpler '
+                             'register) — for adversarial-robustness evaluation.')
     args = parser.parse_args()
 
     test_every = round(1.0 / (1.0 - args.train_ratio))
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     model_slug   = args.model.replace(':', '_').replace('.', '_')
-    out_filename = args.output or f'ai_sentences_{model_slug}_{args.domain}.jsonl'
+    adv_suffix   = '_adv' if args.adversarial else ''
+    out_filename = args.output or f'ai_sentences_{model_slug}_{args.domain}{adv_suffix}.jsonl'
     out_path     = OUT_DIR / out_filename
 
     source_file = HUMAN_SOURCES[args.domain]
@@ -266,6 +282,7 @@ def main():
             print(f'[→] Resuming — {saved:,} sentences already saved.')
 
     source_tag = f'eteach_{model_slug}' if args.backend == 'eteach' else f'ollama_{model_slug}'
+    source_tag += adv_suffix
 
     print(f'\n  Backend     : {args.backend}')
     print(f'  Model       : {args.model}')
@@ -274,6 +291,7 @@ def main():
     print(f'  Train ratio : {args.train_ratio:.0%}  (test every {test_every}th)')
     print(f'  Temp        : {args.temp}')
     print(f'  Seed        : {args.seed}')
+    print(f'  Adversarial : {args.adversarial}')
     print(f'  Output      : {out_path}')
     print()
 
@@ -283,7 +301,7 @@ def main():
 
     while saved < args.target:
         examples = rng.sample(human_sentences, k=args.n_examples)
-        messages = build_few_shot_prompt(examples, args.domain)
+        messages = build_few_shot_prompt(examples, args.domain, adversarial=args.adversarial)
         calls   += 1
 
         try:

@@ -1,4 +1,4 @@
 {
-  "threshold": 0.774519,
+  "threshold": 0.762969,
   "criterion": "min_fpr_tpr>=0.80_val"
 }

@@ -1,0 +1,50 @@
+{
+  "reduced-temperature (tau=0.3), Qwen2.5": {
+    "ai_file": "data/processed/ai/ai_sentences_qwen_political_lowtemp.jsonl",
+    "n_human": 100007,
+    "n_ai": 1500,
+    "auc": 0.8071448331950097,
+    "default": {
+      "threshold": 0.5,
+      "fpr": 0.08402411831171817,
+      "tpr": 0.5313333333333333
+    },
+    "val_tuned": {
+      "threshold": 0.762969,
+      "fpr": 0.02970792044556881,
+      "tpr": 0.3626666666666667
+    }
+  },
+  "style-adapted prompt, Qwen2.5": {
+    "ai_file": "data/processed/ai/ai_sentences_qwen_political_adv.json",
+    "n_human": 100007,
+    "n_ai": 1500,
+    "auc": 0.5210144223237706,
+    "default": {
+      "threshold": 0.5,
+      "fpr": 0.08402411831171817,
+      "tpr": 0.16333333333333333
+    },
+    "val_tuned": {
+      "threshold": 0.762969,
+      "fpr": 0.02970792044556881,
+      "tpr": 0.08533333333333333
+    }
+  },
+  "baseline (tau=0.7), Qwen2.5": {
+    "ai_file": "data/processed/ai/ai_sentences_qwen_political_baseline.jsonl",
+    "n_human": 100007,
+    "n_ai": 698,
+    "auc": 0.8162660705441163,
+    "default": {
+      "threshold": 0.5,
+      "fpr": 0.08402411831171817,
+      "tpr": 0.5171919770773639
+    },
+    "val_tuned": {
+      "threshold": 0.762969,
+      "fpr": 0.02970792044556881,
+      "tpr": 0.3467048710601719
+    }
+  }
+}

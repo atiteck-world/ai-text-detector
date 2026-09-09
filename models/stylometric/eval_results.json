@@ -1,15 +1,15 @@
 {
-  "auc_roc": 0.422,
-  "opt_threshold": 80.262729,
-  "val_fpr_at_threshold": 0.8495,
+  "auc_roc": 0.412,
+  "opt_threshold": 255.989502,
+  "val_fpr_at_threshold": 0.8596,
   "val_tpr_at_threshold": 0.8,
-  "test_fpr_default": 0.0514,
-  "test_tpr_default": 0.0252,
-  "test_fpr_tuned": 0.8515,
-  "test_tpr_tuned": 0.7998,
-  "n_human_test": 40000,
-  "n_ai_val": 40000,
-  "n_ai_test": 40000,
+  "test_fpr_default": 0.0501,
+  "test_tpr_default": 0.0225,
+  "test_fpr_tuned": 0.8582,
+  "test_tpr_tuned": 0.8006,
+  "n_human_test": 100007,
+  "n_ai_val": 64601,
+  "n_ai_test": 64608,
   "feature_names": [
     "word_count",
     "avg_word_len",
@@ -37,135 +37,135 @@
   "separations": [
     {
       "feature": "avg_syllables_per_word",
-      "cohen_d": -1.194,
-      "human_mean": 2.0226,
-      "ai_mean": 2.3957
+      "cohen_d": -1.2009,
+      "human_mean": 2.0087,
+      "ai_mean": 2.3836
     },
     {
       "feature": "avg_word_len",
-      "cohen_d": -1.1274,
-      "human_mean": 6.2094,
-      "ai_mean": 7.2483
+      "cohen_d": -1.1487,
+      "human_mean": 6.1579,
+      "ai_mean": 7.2139
     },
     {
       "feature": "long_word_ratio",
-      "cohen_d": -1.042,
-      "human_mean": 0.1439,
-      "ai_mean": 0.2416
-    },
-    {
-      "feature": "compound_ratio",
-      "cohen_d": -0.5288,
-      "human_mean": 0.0597,
-      "ai_mean": 0.0928
+      "cohen_d": -1.0455,
+      "human_mean": 0.1406,
+      "ai_mean": 0.238
     },
     {
       "feature": "uppercase_mid_ratio",
-      "cohen_d": 0.4515,
-      "human_mean": 0.0512,
-      "ai_mean": 0.0428
+      "cohen_d": 0.5062,
+      "human_mean": 0.0535,
+      "ai_mean": 0.0432
     },
     {
-      "feature": "comma_per_word",
-      "cohen_d": 0.3555,
-      "human_mean": 0.0552,
-      "ai_mean": 0.0373
+      "feature": "compound_ratio",
+      "cohen_d": -0.5038,
+      "human_mean": 0.0604,
+      "ai_mean": 0.0919
     },
     {
       "feature": "umlaut_ratio",
-      "cohen_d": -0.3414,
-      "human_mean": 0.098,
-      "ai_mean": 0.1242
-    },
-    {
-      "feature": "colon_per_word",
-      "cohen_d": 0.2991,
-      "human_mean": 0.0063,
-      "ai_mean": 0.0013
-    },
-    {
-      "feature": "negation_ratio",
-      "cohen_d": 0.265,
-      "human_mean": 0.0094,
-      "ai_mean": 0.004
+      "cohen_d": -0.3778,
+      "human_mean": 0.0943,
+      "ai_mean": 0.1233
     },
     {
       "feature": "digit_ratio",
-      "cohen_d": 0.2528,
-      "human_mean": 0.0138,
-      "ai_mean": 0.0078
+      "cohen_d": 0.3694,
+      "human_mean": 0.0182,
+      "ai_mean": 0.0083
     },
     {
-      "feature": "clause_density",
-      "cohen_d": 0.2064,
-      "human_mean": 0.0202,
-      "ai_mean": 0.014
+      "feature": "comma_per_word",
+      "cohen_d": 0.3122,
+      "human_mean": 0.0531,
+      "ai_mean": 0.0374
+    },
+    {
+      "feature": "colon_per_word",
+      "cohen_d": 0.2694,
+      "human_mean": 0.0065,
+      "ai_mean": 0.0014
+    },
+    {
+      "feature": "negation_ratio",
+      "cohen_d": 0.2243,
+      "human_mean": 0.0086,
+      "ai_mean": 0.0041
     },
     {
       "feature": "semicolon_per_word",
-      "cohen_d": 0.1779,
-      "human_mean": 0.0018,
-      "ai_mean": 0.0003
+      "cohen_d": 0.1854,
+      "human_mean": 0.0021,
+      "ai_mean": 0.0004
+    },
+    {
+      "feature": "clause_density",
+      "cohen_d": 0.1831,
+      "human_mean": 0.0199,
+      "ai_mean": 0.0144
     },
     {
       "feature": "passive_ratio",
-      "cohen_d": 0.1776,
-      "human_mean": 0.0149,
-      "ai_mean": 0.0103
-    },
-    {
-      "feature": "dash_per_word",
-      "cohen_d": -0.1172,
-      "human_mean": 0.0021,
-      "ai_mean": 0.0039
-    },
-    {
-      "feature": "subjunctive_ratio",
-      "cohen_d": 0.1063,
-      "human_mean": 0.0036,
-      "ai_mean": 0.0021
+      "cohen_d": 0.1412,
+      "human_mean": 0.0143,
+      "ai_mean": 0.0106
     },
     {
       "feature": "type_token_ratio",
-      "cohen_d": 0.1053,
-      "human_mean": 0.9435,
-      "ai_mean": 0.9372
+      "cohen_d": 0.1136,
+      "human_mean": 0.9456,
+      "ai_mean": 0.9388
+    },
+    {
+      "feature": "subjunctive_ratio",
+      "cohen_d": 0.0873,
+      "human_mean": 0.0034,
+      "ai_mean": 0.0022
     },
     {
       "feature": "ends_exclamation",
-      "cohen_d": 0.0924,
-      "human_mean": 0.0052,
-      "ai_mean": 0.0003
-    },
-    {
-      "feature": "function_word_ratio",
-      "cohen_d": 0.089,
-      "human_mean": 0.3756,
-      "ai_mean": 0.367
+      "cohen_d": 0.0848,
+      "human_mean": 0.0047,
+      "ai_mean": 0.0004
     },
     {
       "feature": "ends_question",
-      "cohen_d": 0.0829,
-      "human_mean": 0.0205,
-      "ai_mean": 0.0103
+      "cohen_d": 0.0652,
+      "human_mean": 0.017,
+      "ai_mean": 0.0095
     },
     {
-      "feature": "word_count",
-      "cohen_d": 0.0556,
-      "human_mean": 19.4984,
-      "ai_mean": 19.0613
+      "feature": "dash_per_word",
+      "cohen_d": -0.0543,
+      "human_mean": 0.0028,
+      "ai_mean": 0.0037
+    },
+    {
+      "feature": "function_word_ratio",
+      "cohen_d": 0.0366,
+      "human_mean": 0.3708,
+      "ai_mean": 0.3672
     },
     {
       "feature": "hedging_ratio",
-      "cohen_d": 0.0491,
-      "human_mean": 0.001,
+      "cohen_d": 0.0297,
+      "human_mean": 0.0008,
       "ai_mean": 0.0006
     },
     {
       "feature": "discourse_marker_ratio",
-      "cohen_d": 0.0375,
-      "human_mean": 0.0088,
-      "ai_mean": 0.0079
+      "cohen_d": 0.0165,
+      "human_mean": 0.0081,
+      "ai_mean": 0.0078
+    },
+    {
+      "feature": "word_count",
+      "cohen_d": 0.0074,
+      "human_mean": 19.0546,
+      "ai_mean": 18.9988
     }
   ]
 }
