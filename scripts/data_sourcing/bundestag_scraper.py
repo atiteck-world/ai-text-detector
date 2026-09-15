@@ -1,26 +1,3 @@
-"""
-This scriptextract speeches from Bundestag plenary protocol XML files
-and extracts clean German political sentences.
-============================================================
-
-Input:  XML files from:
-        https://www.bundestag.de/services/opendata/plenarprotokolle 
-        downloaded separately with a different script automatically
-Output: data/processed/human/bundestag_sentences.jsonl
-
-Each line:
-  {"text": "...", "label": 0, "source": "bundestag_p19", "split": ""}
-
-Usage:
-    python scripts/data_sourcing/bundestag_scraper.py \
-        --xml_dir data/raw/bundestag
-
-        OR
-
-        python scripts/data_sourcing/bundestag_scraper.py \
-            --periods 15 16 17 18 19
-
-"""
 
 import re
 import json

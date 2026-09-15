@@ -1,24 +1,3 @@
-"""
-Scrape German Wikipedia articles on German history topics and extract sentences.
-
-Strategy:
-  1. Start from seed categories covering German history on de.wikipedia.org
-  2. Crawl subcategories breadth-first (configurable max depth)
-  3. For each article, fetch plain text via the Wikipedia extracts API
-  4. Split into sentences, apply the same quality filters as the Bundestag scraper
-  5. Skip articles whose topic is clearly post-2021 (year >= 2022 in title)
-
-Output format matches bundestag_sentences.jsonl:
-  {"text": "...", "label": 0, "source": "wikipedia_de_history", "split": ""}
-
-Resume-safe: already-processed article IDs are tracked in a sidecar file
-(.processed_ids) so interrupted runs continue from where they stopped.
-
-Usage:
-    python scripts/data_sourcing/scrape_wikipedia_history.py
-    python scripts/data_sourcing/scrape_wikipedia_history.py --target 200000
-    python scripts/data_sourcing/scrape_wikipedia_history.py --target 200000 --depth 4
-"""
 
 import argparse
 import hashlib
@@ -42,7 +21,7 @@ IDS_FILE = OUT_DIR / '.wikipedia_processed_ids'
 # Wikipedia API
 
 API_URL   = 'https://de.wikipedia.org/w/api.php'
-USER_AGENT = 'ai-text-detector-research/1.0 (academic; contact: research@example.com)'
+USER_AGENT = 'ai-text-detector-research/1.0 (academic; contact: project@atiim.com)'
 DELAY_S   = 1.5   # seconds between API calls - rate limit
 
 # Seed categories (German history, breadth-first traversal)

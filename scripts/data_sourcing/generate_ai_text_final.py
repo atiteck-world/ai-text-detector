@@ -1,49 +1,10 @@
-"""
-Script 03: Generate AI-written German sentences using local Ollama models
-         or the eTeach Thuringia OpenAI-compatible API.
-==========================================================================
-Uses few-shot prompting with randomly sampled human sentences as stylistic
-examples. This ensures AI text covers the same topical distribution and
-register as the human corpus.
-
-Output: data/processed/ai/<output_file>
-        {"text": "...", "label": 1, "source": "ollama_<model>|eteach_<model>",
-         "domain": "political|historical", "split": "train"|"test"}
-
-Splits are assigned at generation time (default 80% train / 20% test)
-so each output file is self-contained and reproducible.
-
-Usage:
-    # Local Ollama
-    python scripts/data_sourcing/03_generate_ai_text.py \
-        --model qwen2.5:7b \
-        --backend ollama \
-        --domain political \
-        --target 5000 \
-        --output ai_sentences_qwen_political.jsonl
-
-    # eTeach network (Gemma3:4b)
-    python scripts/data_sourcing/03_generate_ai_text.py \
-        --model gemma3:4b \
-        --backend eteach \
-        --domain political \
-        --target 5000 \
-        --output ai_sentences_gemma3_political.jsonl
-
-    # eTeach with API key if required
-    python scripts/data_sourcing/03_generate_ai_text.py \
-        --model gemma3:4b \
-        --backend eteach \
-        --api_key YOUR_TOKEN \
-        --domain political \
-        --target 5000
-"""
 
 import argparse
 import hashlib
 import json
 import random
 import re
+import sys
 import time
 from pathlib import Path
 
@@ -299,6 +260,9 @@ def main():
     calls  = 0
     t0     = time.time()
 
+    MAX_CONSECUTIVE_FAILURES = 10
+    consecutive_failures = 0
+
     while saved < args.target:
         examples = rng.sample(human_sentences, k=args.n_examples)
         messages = build_few_shot_prompt(examples, args.domain, adversarial=args.adversarial)
@@ -309,9 +273,18 @@ def main():
                 raw = call_eteach(args.model, messages, args.temp, args.api_key)
             else:
                 raw = call_ollama(args.model, messages, args.temp, args.seed)
+            consecutive_failures = 0
         except Exception as exc:
-            print(f'\n  [!] API error: {exc}')
-            time.sleep(3)
+            consecutive_failures += 1
+            print(f'\n  [!] API error ({consecutive_failures}/{MAX_CONSECUTIVE_FAILURES}): {exc}')
+            if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+                print(f'\n  [X] {MAX_CONSECUTIVE_FAILURES} consecutive failures — aborting '
+                      f'(likely a service outage, not a transient error). '
+                      f'{saved:,}/{args.target:,} sentences saved so far; rerun the same '
+                      f'command later to resume.')
+                out_fh.close()
+                sys.exit(1)
+            time.sleep(min(3 * consecutive_failures, 60))
             continue
 
         new_this_call = 0

@@ -88,6 +88,15 @@ def main():
 
     n_total = len(records)
 
+    # ── Already-complete short-circuit (for safe/fast reruns in automated pipelines) ──
+    if OUT_EMB.exists() and OUT_META.exists():
+        existing_n = sum(1 for _ in OUT_META.open(encoding='utf-8'))
+        if existing_n == n_total:
+            print(f'\n  {OUT_EMB.name} and {OUT_META.name} already exist with the '
+                  f'expected {n_total:,} rows — nothing to do. Delete them (or change '
+                  f'--train_sample) to force a re-extraction.')
+            return
+
     # ── Read existing splits (assigned by assign_splits_combined.py) ──────────
     print('[2/4] Reading splits from combined_sentences.jsonl …')
     counts = defaultdict(int)

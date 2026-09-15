@@ -38,3 +38,6 @@ Thumbs.db
 # Scraper resume-state sidecar files
 .wikipedia_processed_ids
 *.processed_ids
+
+# Background job logs (nohup, etc.)
+*.log

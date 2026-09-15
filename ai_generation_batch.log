@@ -1,15 +1,0 @@
-nohup: ignoring input
-[→] Loading human sentences from bundestag_sentences.jsonl …
-    Loaded 3,123,613 human sentences
-[→] Resuming — 5,100 sentences already saved.
-
-  Backend     : ollama
-  Model       : qwen2.5:7b
-  Domain      : political
-  Target      : 12,000 sentences
-  Train ratio : 80%  (test every 5th)
-  Temp        : 0.7
-  Seed        : 42
-  Output      : /home/atiim/Documents/ProjectCourse/ai_text_detector/data/processed/ai/ai_sentences_qwen2.5.jsonl
-
-  calls=   1  saved=5,100/12,000  +0  rate=373.6/s  eta=0.3min     calls=   2  saved=5,100/12,000  +0  rate=156.6/s  eta=0.7min     calls=   3  saved=5,100/12,000  +0  rate=94.4/s  eta=1.2min     calls=   4  saved=5,100/12,000  +0  rate=66.4/s  eta=1.7min     calls=   5  saved=5,100/12,000  +0  rate=56.1/s  eta=2.0min     calls=   6  saved=5,100/12,000  +0  rate=47.1/s  eta=2.4min     calls=   7  saved=5,100/12,000  +0  rate=37.1/s  eta=3.1min     calls=   8  saved=5,100/12,000  +0  rate=33.1/s  eta=3.5min     calls=   9  saved=5,100/12,000  +0  rate=29.8/s  eta=3.9min     calls=  10  saved=5,100/12,000  +0  rate=27.6/s  eta=4.2min     calls=  11  saved=5,100/12,000  +0  rate=24.9/s  eta=4.6min     calls=  12  saved=5,100/12,000  +0  rate=23.6/s  eta=4.9min     calls=  13  saved=5,100/12,000  +0  rate=22.4/s  eta=5.1min     calls=  14  saved=5,100/12,000  +0  rate=20.1/s  eta=5.7min     calls=  15  saved=5,100/12,000  +0  rate=19.1/s  eta=6.0min     calls=  16  saved=5,100/12,000  +0  rate=17.1/s  eta=6.7min     calls=  17  saved=5,100/12,000  +0  rate=16.1/s  eta=7.1min     calls=  18  saved=5,100/12,000  +0  rate=15.0/s  eta=7.7min     calls=  19  saved=5,100/12,000  +0  rate=14.2/s  eta=8.1min     calls=  20  saved=5,100/12,000  +0  rate=13.6/s  eta=8.4min     calls=  21  saved=5,100/12,000  +0  rate=12.9/s  eta=8.9min     calls=  22  saved=5,100/12,000  +0  rate=12.3/s  eta=9.3min     calls=  23  saved=5,105/12,000  +5  rate=11.6/s  eta=9.9min   

@@ -1,17 +1,5 @@
 """
-Script: Download Bundestag Plenary Protocol ZIP Files
-========================================================
-Discovers download URLs from the Bundestag open data page and downloads
-ZIP archives for the requested parliamentary periods.
-
-Downloads go to: data/raw/bundestag/ppXX/
-
 Source: https://www.bundestag.de/services/opendata/plenarprotokolle
-
-Usage:
-    python scripts/data_sourcing/00_download_bundestag_xml.py
-    python scripts/data_sourcing/00_download_bundestag_xml.py --periods 12 13 14 16 18
-    python scripts/data_sourcing/00_download_bundestag_xml.py --dry_run
 """
 
 import argparse
